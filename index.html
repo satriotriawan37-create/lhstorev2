@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="id"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LH STORE × HARMONY</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box;font-family:Arial}body{margin:0;color:#fff;background:#050508 center/cover fixed;min-height:100vh;padding-bottom:74px}
+body:before{content:'';position:fixed;inset:0;background:rgba(5,5,10,.96);z-index:-1}
+#bgVideo{display:none;position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+button{width:100%;margin-top:8px;padding:12px;font-weight:bold;color:#fff;background:#7c3aed;border:0;border-radius:10px;cursor:pointer}
+button:disabled{background:#333}input,select,textarea{width:100%;margin:6px 0;padding:12px;color:#fff;background:#111118;border:1px solid #3b2a63;border-radius:10px}
+input::placeholder,textarea::placeholder{color:#8b8ba3}
+img{max-width:100%}small{color:#c9c9d9}h3{margin:18px 0 10px;color:#fff}
+.topbar{position:sticky;top:0;z-index:15;display:flex;align-items:center;gap:10px;padding:9px 14px;background:rgba(5,5,8,.97);border-bottom:1px solid #26263a}
+.logo{width:42px;height:42px;flex:0 0 42px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;color:#fff;border-radius:11px;border:2px solid #a78bfa;background:#2a0a52}
+.logo img{width:100%;height:100%;object-fit:cover}.topbar b{flex:1;font-size:15px;color:#fff}
+.iconbtn{width:42px;height:42px;flex:0 0 42px;margin:0;padding:0;border-radius:50%;background:#171722;border:1px solid #33334a;font-size:16px}
+.wrap{max-width:1100px;margin:auto;padding:12px 14px}
+.searchbar{position:relative}.searchbar input{padding-left:38px;border-radius:50px}
+.searchbar span{position:absolute;left:14px;top:17px}
+.banner{position:relative;overflow:hidden;border-radius:16px;aspect-ratio:16/7;margin-top:10px;background:linear-gradient(120deg,#1a0533,#7c3aed);border:1px solid #3b2a63}
+.slide{position:absolute;inset:0;display:none}.slide.on{display:block}
+.slide img,.slide video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dots{text-align:center;padding:7px}.dots span{display:inline-block;width:8px;height:8px;margin:2px;border-radius:50%;background:#3b2a63}.dots span.on{background:#a78bfa;width:18px;border-radius:50px}
+.info{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.info div{padding:11px 6px;text-align:center;font-size:11px;color:#fff;border-radius:12px;background:#111118;border:1px solid #3b2a63}
+.info b{display:block;font-size:17px;margin-bottom:3px}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:14px 0 2px}.cats button{width:auto;flex:0 0 auto;margin:0;padding:9px 16px;border-radius:50px;background:#111118;border:1px solid #3b2a63}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card{cursor:pointer;text-align:center}
+.card .thumb{position:relative;overflow:hidden;border-radius:16px;border:1px solid #3b2a63;background:#2a0a52}
+.card .thumb img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.card.sold .thumb img{filter:grayscale(1) brightness(.5)}
+.card h3{margin:8px 0 2px;font-size:13px}.card small{font-size:11px}
+.tag{position:absolute;top:7px;left:7px;padding:3px 8px;font-size:10px;font-weight:bold;color:#fff;background:#7c3aed;border-radius:50px;z-index:2}
+.sold-badge{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%) rotate(-10deg);padding:5px 13px;font-size:16px;font-weight:bold;color:#fff;background:#000;border:2px solid #a78bfa;border-radius:9px;z-index:2}
+.rate{color:#fff;font-size:11px}.price{font-size:11px;color:#c4b5fd;font-weight:bold}
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(8,8,13,.98);border-top:1px solid #26263a}
+.bottomnav button{margin:0;padding:8px 2px 10px;background:none;border-radius:0;font-size:10px;font-weight:bold;color:#c9c9d9}
+.bottomnav button b{display:block;font-size:19px;margin-bottom:2px}
+.bottomnav button.on{color:#fff}
+.detailbanner{position:relative;width:100%;aspect-ratio:16/8;overflow:hidden;background:linear-gradient(120deg,#1a0533,#7c3aed)}
+.detailbanner video,.detailbanner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.detailwrap{max-width:900px;margin:auto;padding:0 14px 40px}
+.buyhead{display:flex;gap:16px;align-items:flex-end;margin-top:-42px;position:relative;z-index:2}
+.buyhead>img{width:118px;height:118px;flex:0 0 118px;object-fit:cover;border-radius:18px;border:3px solid #050508;background:#2a0a52}
+.buyhead h2{margin:0 0 4px;font-size:21px;text-transform:uppercase;color:#fff}
+.fitur{margin:18px 0 4px 138px;display:grid;gap:13px;font-size:14px;color:#fff}
+.deskripsi{margin-top:22px;border-radius:12px;background:#171722;border:1px solid #26263a}
+.deskripsi summary{padding:15px 17px;cursor:pointer;font-size:14px;color:#fff;list-style:none}
+.deskripsi summary::-webkit-details-marker{display:none}
+.deskripsi .isi{padding:0 17px 15px;white-space:pre-line;font-size:13px;color:#e8e8f2}
+.stepbox{margin-top:16px;border-radius:14px;overflow:hidden;background:#101018;border:1px solid #26263a}
+.stephead{display:flex;align-items:center;background:#171722}
+.stepnum{width:64px;padding:13px 0;text-align:center;font-size:19px;font-weight:bold;font-style:italic;color:#fff;background:#000;clip-path:polygon(0 0,100% 0,78% 100%,0 100%)}
+.stephead b{font-size:16px;color:#fff;padding-left:8px}
+.stepbody{padding:15px 16px 17px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.duo label{font-size:13px;color:#fff}
+.duo input{background:#d7d9e2;color:#111;border:0;border-radius:50px;padding:13px 17px}
+.duo input::placeholder{color:#555}
+.panduan{width:auto;padding:11px 18px;border-radius:10px;background:#7c3aed;font-size:13px}
+.paketkat{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.paketkat div{padding:13px 5px;text-align:center;font-size:11px;color:#fff;border-radius:13px;background:#1b1b28;border:1px solid #33334a;cursor:pointer}
+.paketkat div b{display:block;font-size:21px;margin-bottom:5px}
+.paketkat div.on{border-color:#a78bfa;background:#2a0a52;box-shadow:0 0 0 1px #a78bfa}
+.nominal{display:grid;gap:9px;margin-top:13px}
+.nom{display:flex;align-items:center;gap:13px;padding:10px 13px;border-radius:13px;background:#171722;border:1px solid #33334a;cursor:pointer;color:#fff}
+.nom.on{border-color:#a78bfa;background:#2a0a52;box-shadow:0 0 0 1px #a78bfa}
+.nom.sold{opacity:.45}
+.nom img{width:62px;height:42px;flex:0 0 62px;object-fit:cover;border-radius:9px;background:#2a0a52}
+.nom b{font-size:13px;display:block;color:#fff;text-transform:uppercase}
+.nom span{color:#c4b5fd;font-weight:bold;font-size:13px}
+.nom small{margin-left:auto;text-align:right}
+.galeri{display:flex;gap:10px;overflow-x:auto;padding:14px 2px 4px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.galeri::-webkit-scrollbar{display:none}
+.galeri img{width:72%;max-width:340px;flex:0 0 auto;aspect-ratio:9/16;object-fit:cover;border-radius:14px;border:1px solid #3b2a63;scroll-snap-align:center;background:#000}
+.galerihint{text-align:center;font-size:11px;color:#c9c9d9;padding-top:6px}
+.thumbs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:6px 0}
+.thumb{position:relative}.thumb img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:8px;display:block}
+.thumb button{position:absolute;top:2px;right:2px;width:22px;height:22px;margin:0;padding:0;background:#7c3aed;border-radius:50%;font-size:12px}
+.nomor{padding:13px;text-align:center;font-size:20px;font-weight:bold;letter-spacing:1px;color:#fff;border:1px dashed #a78bfa;border-radius:12px;background:#000}
+.total{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding:13px;border-radius:12px;background:#171722;border:1px solid #3b2a63;color:#fff}
+.total b{font-size:17px;color:#c4b5fd}
+footer{margin-top:26px;padding:24px 15px 40px;text-align:center;color:#fff;background:#08080d;border-top:1px solid #3b2a63}
+.modal{display:none;position:fixed;inset:0;z-index:40;overflow:auto;padding:0;background:#050508}
+.boxcard{max-width:540px;margin:22px auto;padding:14px;border-radius:16px;border:1px solid #3b2a63;background:#0b0b12}
+.back{position:absolute;top:12px;left:12px;z-index:3;width:auto;margin:0;padding:9px 15px;background:rgba(0,0,0,.65);border:1px solid #3b2a63;border-radius:50px}
+.catalog{padding:11px;white-space:pre-line;color:#fff;border:1px solid #3b2a63;border-radius:11px;background:#08080d;margin-top:10px}
+.row{padding:10px 0;border-top:1px solid #3b2a63}
+.adminvideo{width:100%;border-radius:10px;margin-top:6px;background:#000}
+.adminimg{width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-top:6px;background:#000}
+@media(max-width:560px){.fitur{margin-left:0}.buyhead>img{width:96px;height:96px;flex-basis:96px}.paketkat{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:700px){.grid{grid-template-columns:repeat(5,1fr)}}
+@media(min-width:1024px){.grid{grid-template-columns:repeat(6,1fr)}}
+</style></head><body>
+<video id="bgVideo" muted loop playsinline preload="none"></video>
+<div class="topbar"><div class="logo" id="logo">LH</div><b id="storeTitle">LH STORE × HARMONY</b>
+<button class="iconbtn" onclick="g('search').focus();window.scrollTo(0,0)">🔍</button>
+<button class="iconbtn">🇮🇩</button>
+<button class="iconbtn" onclick="openModal('loginModal')">☰</button></div>
+<div class="wrap">
+<div class="searchbar"><span>🔍</span><input id="search" placeholder="Cari Game atau Voucher" oninput="render()"></div>
+<div class="banner" id="banner"></div><div class="dots" id="dots"></div>
+<div class="info">
+<div><b>⚡</b>Proses Cepat</div><div><b>💬</b>Layanan Chat 24/7</div><div><b>🛡️</b>Produk Resmi</div>
+</div>
+<div class="cats" id="cats"></div>
+<h3 id="popHead">🔥 POPULER SEKARANG!</h3>
+<div class="grid" id="grid"><p>Memuat produk...</p></div>
+</div>
+<footer><h2 id="footTitle">LH STORE × HARMONY</h2>
+<p>Top Up Game • Premium Apps • Jual Beli Akun</p><p>CS: 0857-0205-7884</p><p>© 2026 LH STORE.</p></footer>
+
+<nav class="bottomnav">
+<button class="on" onclick="keBeranda()"><b>⌂</b>BERANDA</button>
+<button onclick="keKategori('Akun')"><b>▦</b>TOKO AKUN</button>
+<button onclick="waCS('Halo admin, saya mau deposit / tanya saldo')"><b>▤</b>DEPOSIT</button>
+<button onclick="waCS()"><b>💬</b>CHAT CS</button>
+<button onclick="waCS('Halo admin, minta link komunitas LH STORE')"><b>👥</b>KOMUNITAS</button>
+</nav>
+
+<div class="modal" id="buyModal">
+<button class="back" onclick="closeModal('buyModal')">← Kembali</button>
+<div class="detailbanner" id="detailBanner"></div>
+<div class="detailwrap">
+<div class="buyhead"><img id="buyImg"><div><h2 id="buyTitle"></h2>
+<small id="buyCat"></small><div class="rate" id="buyRate"></div></div></div>
+<div class="fitur">
+<div>⚡&nbsp; Proses Cepat</div>
+<div>💬&nbsp; Layanan Chat 24/7</div>
+<div>🛡️&nbsp; Produk Resmi</div>
+</div>
+<div class="galeri" id="buyGaleri"></div>
+<div class="galerihint" id="galeriHint"></div>
+<details class="deskripsi"><summary>Deskripsi dan cara melakukan transaksi&nbsp;&nbsp;⌄</summary>
+<div class="isi" id="buyDesc"></div></details>
+
+<div class="stepbox"><div class="stephead"><div class="stepnum">1</div><b>Masukkan Data Akun Kamu</b></div>
+<div class="stepbody">
+<div class="duo">
+<div><label>ID</label><input id="gameId" placeholder="Ketikan ID"></div>
+<div><label>Masukkan Server</label><input id="zoneId" placeholder="Contoh : 1234 tanpa ()"></div>
+</div>
+<button class="panduan" onclick="alert('ID dan Server ada di profil game kamu. Contoh: 12345678 (1234). ID-nya 12345678, Server-nya 1234. Kalau produk akun, kosongkan saja.')">ⓘ&nbsp; Lihat Panduan Pengisian</button>
+<input id="custName" placeholder="Nama kamu"><input id="custWa" placeholder="Nomor WA aktif">
+</div></div>
+
+<div class="stepbox"><div class="stephead"><div class="stepnum">2</div><b>Pilih Paket</b></div>
+<div class="stepbody">
+<div class="paketkat" id="paketKat"></div>
+<div class="nominal" id="nominal"></div>
+<div id="buyCatalog"></div>
+</div></div>
+
+<div class="stepbox"><div class="stephead"><div class="stepnum">3</div><b>Pilih Pembayaran</b></div>
+<div class="stepbody">
+<select id="payMethod" onchange="updateBuy()"></select>
+<div id="payDetail"></div><div id="qrisBox"></div>
+<div class="total"><span>Total Bayar</span><b id="buyPrice">Rp0</b></div>
+<button id="checkoutBtn" onclick="checkout()">Bayar Sekarang</button>
+</div></div>
+</div></div>
+
+<div class="modal" id="loginModal"><div class="boxcard"><h2>Login Admin</h2>
+<input id="email" placeholder="Email admin"><input id="pass" type="password" placeholder="Password admin">
+<button onclick="login()">Login</button><button onclick="closeModal('loginModal')" style="background:#222">Tutup</button></div></div>
+
+<div class="modal" id="adminModal"><div class="boxcard"><h2>Panel Admin</h2>
+<label>Nama store</label><input id="storeName" onchange="setSetting('name',this.value)">
+<label>Logo (link foto)</label>
+<input id="logoUrl" placeholder="https://.../logo.jpg" onchange="setSetting('logo',this.value.trim())">
+<label>Background foto (link foto)</label>
+<input id="bgUrl" placeholder="https://.../background.jpg" onchange="setSetting('bg',this.value.trim())">
+<label>Background video (link mp4)</label>
+<input id="bgVideoUrl" placeholder="https://.../video.mp4" onchange="setSetting('bgVideo',this.value.trim())">
+<label>Judul Populer</label><input id="popTitle" onchange="setSetting('popTitle',this.value)">
+<h3>💳 Metode Pembayaran Manual</h3>
+<small>QRIS Otomatis selalu ada. Di bawah ini yang manual: DANA, OVO, GoPay, bank, QRIS manual.</small>
+<div id="adminPays"></div>
+<input id="payName" placeholder="Nama metode, contoh: DANA">
+<input id="payNumber" placeholder="Nomor / no rekening">
+<input id="payOwner" placeholder="Atas nama">
+<button onclick="addPay()" style="background:#16a34a">+ Tambah Metode Bayar</button>
+<h3>🎬 Banner Video (link mp4)</h3>
+<small>Tempel link video .mp4, terus keluar dari kolomnya biar kesimpen. Kosongkan buat hapus.</small>
+<div id="adminBanners"></div>
+<h3>Tambah Produk</h3><input id="pName" placeholder="Nama produk, contoh: Mobile Legends">
+<input id="pCat" placeholder="Kategori / publisher, contoh: Moonton">
+<input id="pImg" placeholder="Link foto produk https://.../foto.jpg">
+<button onclick="addProduct()">Tambah Produk</button>
+<h3>Edit Produk, Varian, Foto, Stok</h3><div id="adminProducts"></div>
+<button onclick="logout()" style="background:#4c1d95">Logout</button>
+<button onclick="closeModal('adminModal')" style="background:#222">Keluar</button></div></div>
+
+<script>
+var WA = "6285702057884";
+var ID_SETTINGS = 1;
+var current = 0, pilihVarian = 0, activeCat = "Semua", paketFilter = "Semua";
+var timer = null, taps = 0, slide = 0, adminOpen = false, MAXFOTO = 30;
+var videoNyala = false, bannerKunci = "", sudahMuat = false;
+var sb = supabase.createClient(
+  "https://fjjebabxmupxuclznovt.supabase.co",
+  "sb_publishable_v93nfRtZRoeXyndl
